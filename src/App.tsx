@@ -1,4 +1,4 @@
-import type { DailySummary, WorkingRecord } from "./types";
+import type { WorkingRecord } from "./types";
 import { useState } from "react";
 
 import { History } from "lucide-react";
@@ -11,6 +11,7 @@ import {
 import { useTimer } from "./hooks/useTimer";
 import { getStatusStyle } from "./lib/statusStyle";
 import { TodayRecordFrame } from "./components/TodayRecordFrame";
+import { collectDailySummaries } from "./lib/dailySummaries";
 
 function App() {
   const { startTime, passedTime, isAchieved, status, startTimer, resetTimer } =
@@ -40,17 +41,7 @@ function App() {
   const todayMinutes = Math.trunc(todaySeconds / 60);
   const statusStyle = getStatusStyle(status, isAchieved);
 
-  const dailySummaries: DailySummary[] = [];
-  for (const record of records) {
-    const date = dateToLocaleString(record.date);
-    const found = dailySummaries.find((summary) => summary.date === date);
-    if (found) {
-      found.count += 1;
-      found.duration += record.duration;
-      continue;
-    }
-    dailySummaries.push({ date: date, count: 1, duration: record.duration });
-  }
+  const dailySummaries = collectDailySummaries(records);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-mist-200 text-mist-800">
@@ -129,10 +120,11 @@ function App() {
               </button>
             </div>
             <ul className="flex flex-1 flex-col gap-2 overflow-y-auto">
-              {records.map((record) => (
-                <li key={record.date.getTime()} className="flex gap-2">
-                  <span>{dateToLocaleString(record.date)}</span>
-                  <span>{secondsToString(record.duration)}</span>
+              {dailySummaries.map((dailySummary) => (
+                <li key={dailySummary.date} className="flex gap-2">
+                  <span>{dailySummary.date}</span>
+                  <span>{dailySummary.count}回</span>
+                  <span>{secondsToString(dailySummary.duration)}</span>
                 </li>
               ))}
             </ul>
