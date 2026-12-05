@@ -3,20 +3,33 @@ import { useState } from "react";
 
 import { History } from "lucide-react";
 import { CircularProgressCombined } from "@/components/ui/circular-progress";
-import {
-  timeToString,
-  secondsToString,
-  dateToLocaleString,
-} from "./lib/formatDateTime";
+import { timeToString, dateToLocaleString } from "./lib/formatDateTime";
 import { useTimer } from "./hooks/useTimer";
 import { getStatusStyle } from "./lib/statusStyle";
 import { TodayRecordFrame } from "./components/TodayRecordFrame";
 import { collectDailySummaries } from "./lib/dailySummaries";
+import { SummaryCard } from "./components/SummaryCard";
+
+//サンプルの記録
+const sampleRecords: WorkingRecord[] = [
+  { date: new Date(2026, 0, 1, 10, 0), duration: 1250 },
+  { date: new Date(2026, 1, 1, 10, 0), duration: 12500 },
+  { date: new Date(2026, 3, 1, 10, 0), duration: 120 },
+  { date: new Date(2026, 7, 1, 10, 0), duration: 75 },
+  { date: new Date(2026, 8, 1, 10, 0), duration: 1000 },
+  { date: new Date(2026, 9, 1, 10, 0), duration: 600 },
+  { date: new Date(2026, 10, 1, 10, 0), duration: 800 },
+  { date: new Date(2026, 11, 1, 9, 0), duration: 60 },
+  { date: new Date(2026, 11, 1, 10, 0), duration: 60 },
+  { date: new Date(2026, 11, 1, 14, 0), duration: 60 },
+];
 
 function App() {
   const { startTime, passedTime, isAchieved, status, startTimer, resetTimer } =
     useTimer();
-  const [records, setRecords] = useState<WorkingRecord[]>([]);
+  // const [records, setRecords] = useState<WorkingRecord[]>([]);
+  const [records, setRecords] = useState<WorkingRecord[]>(sampleRecords);
+
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
 
   const stopTimer = () => {
@@ -41,7 +54,7 @@ function App() {
   const todayMinutes = Math.trunc(todaySeconds / 60);
   const statusStyle = getStatusStyle(status, isAchieved);
 
-  const dailySummaries = collectDailySummaries(records);
+  const dailySummaries = collectDailySummaries(records).reverse().slice(0, 7);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-mist-200 text-mist-800">
@@ -110,7 +123,7 @@ function App() {
             className="flex h-4/5 w-full max-w-sm flex-col rounded-xl bg-white p-2"
           >
             <div className="flex justify-between">
-              <h2 className="text-2xl">履歴</h2>
+              <h2 className="text-2xl font-bold">履歴</h2>
               <button
                 onClick={() => setIsHistoryOpen(false)}
                 className="text-3xl"
@@ -119,13 +132,21 @@ function App() {
                 ×
               </button>
             </div>
-            <ul className="flex flex-1 flex-col gap-2 overflow-y-auto">
+            <div className="grid grid-cols-[2fr_1fr_1.5fr] px-2 font-semibold">
+              <span>日付</span>
+              <span>達成回数</span>
+              <span>時間</span>
+            </div>
+
+            {dailySummaries.length === 0 && <p>履歴がありません</p>}
+            <ul className="flex flex-col gap-2 overflow-y-auto">
               {dailySummaries.map((dailySummary) => (
-                <li key={dailySummary.date} className="flex gap-2">
-                  <span>{dailySummary.date}</span>
-                  <span>{dailySummary.count}回</span>
-                  <span>{secondsToString(dailySummary.duration)}</span>
-                </li>
+                <SummaryCard
+                  key={dailySummary.date}
+                  date={dailySummary.date}
+                  count={dailySummary.count}
+                  duration={dailySummary.duration}
+                />
               ))}
             </ul>
           </div>
