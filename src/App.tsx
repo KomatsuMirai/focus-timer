@@ -7,28 +7,13 @@ import { timeToString, dateToLocaleString } from "./lib/formatDateTime";
 import { useTimer } from "./hooks/useTimer";
 import { getStatusStyle } from "./lib/statusStyle";
 import { TodayRecordFrame } from "./components/TodayRecordFrame";
-import { collectDailySummaries } from "./lib/dailySummaries";
+import { collectRecentDailySummaries } from "./lib/dailySummaries";
 import { SummaryCard } from "./components/SummaryCard";
-
-//サンプルの記録
-const sampleRecords: WorkingRecord[] = [
-  { date: new Date(2026, 0, 1, 10, 0), duration: 1250 },
-  { date: new Date(2026, 1, 1, 10, 0), duration: 12500 },
-  { date: new Date(2026, 3, 1, 10, 0), duration: 120 },
-  { date: new Date(2026, 7, 1, 10, 0), duration: 75 },
-  { date: new Date(2026, 8, 1, 10, 0), duration: 1000 },
-  { date: new Date(2026, 9, 1, 10, 0), duration: 600 },
-  { date: new Date(2026, 10, 1, 10, 0), duration: 800 },
-  { date: new Date(2026, 11, 1, 9, 0), duration: 60 },
-  { date: new Date(2026, 11, 1, 10, 0), duration: 60 },
-  { date: new Date(2026, 11, 1, 14, 0), duration: 60 },
-];
 
 function App() {
   const { startTime, passedTime, isAchieved, status, startTimer, resetTimer } =
     useTimer();
-  // const [records, setRecords] = useState<WorkingRecord[]>([]);
-  const [records, setRecords] = useState<WorkingRecord[]>(sampleRecords);
+  const [records, setRecords] = useState<WorkingRecord[]>([]);
 
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
 
@@ -54,7 +39,7 @@ function App() {
   const todayMinutes = Math.trunc(todaySeconds / 60);
   const statusStyle = getStatusStyle(status, isAchieved);
 
-  const dailySummaries = collectDailySummaries(records).reverse().slice(0, 7);
+  const dailySummaries = collectRecentDailySummaries(records, 7);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-mist-200 text-mist-800">
@@ -120,7 +105,7 @@ function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-4/5 w-full max-w-sm flex-col rounded-xl bg-white p-2"
+            className="flex max-h-[80vh] w-full max-w-sm flex-col rounded-xl bg-white px-2 py-3"
           >
             <div className="flex justify-between">
               <h2 className="text-2xl font-bold">履歴</h2>

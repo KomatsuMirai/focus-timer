@@ -16,4 +16,11 @@ const collectDailySummaries = (records: WorkingRecord[]): DailySummary[] => {
   return dailySummaries;
 };
 
-export { collectDailySummaries };
+const collectRecentDailySummaries = (
+  records: WorkingRecord[],
+  dayCount: number,
+): DailySummary[] => {
+  return collectDailySummaries(records).reverse().slice(0, dayCount);
+};
+
+export { collectRecentDailySummaries };
